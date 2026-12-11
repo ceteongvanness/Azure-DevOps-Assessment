@@ -26,20 +26,35 @@ if (!app.Environment.IsDevelopment())
 {
     app.UseHsts();
 }
-app.UseHttpsRedirection();
+// No UseHttpsRedirection: App Service terminates TLS and enforces HTTPS itself (httpsOnly in Bicep),
+// and the container in docker-compose only listens on HTTP.
 
-// Defence-in-depth headers: the API serves only JSON, so nothing should run in its origin.
+// Security headers. API responses are JSON only, so nothing may run there. The Angular SPA
+// (served from wwwroot in the same origin) gets a policy that allows only its own scripts and styles.
+const string ApiCsp = "default-src 'none'; frame-ancestors 'none'";
+const string SpaCsp = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; " +
+                      "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+
 app.Use(async (context, next) =>
 {
     var headers = context.Response.Headers;
     headers["X-Content-Type-Options"] = "nosniff";
-    headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'";
     headers["Referrer-Policy"] = "no-referrer";
+    headers["Content-Security-Policy"] = context.Request.Path.StartsWithSegments("/api") ? ApiCsp : SpaCsp;
     await next();
 });
 
+// Angular build output (copied into wwwroot by the Dockerfile and the deploy pipeline).
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.MapCampaignEndpoints();
 app.MapGet("/health", () => TypedResults.Ok("Healthy")).ExcludeFromDescription();
+
+// Any other path is an Angular client-side route, so it gets index.html. Unknown /api paths get
+// a 404 instead; otherwise a typo in an API URL would return the SPA's HTML with a 200.
+app.MapGroup("/api").MapFallback(() => TypedResults.NotFound());
+app.MapFallbackToFile("index.html");
 
 // Applying migrations at startup is for local development only. In pipelines, migrations are
 // applied as a separate, auditable step (an idempotent SQL script or migration bundle).
