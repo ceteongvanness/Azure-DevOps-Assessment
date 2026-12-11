@@ -1,0 +1,33 @@
+@if (state$ | async; as state) {
+  @if (state.status === 'loading') {
+    <p>Loading campaign…</p>
+  } @else if (state.status === 'not-found') {
+    <p>Campaign #{{ id() }} was not found. <a routerLink="/campaigns/new">Create one</a></p>
+  } @else if (state.status === 'error') {
+    <p class="error" role="alert">Something went wrong loading the campaign.</p>
+  } @else {
+    <h2>{{ state.campaign.name }}</h2>
+    <p class="muted">
+      {{ state.campaign.startDate | date: 'medium' }} – {{ state.campaign.endDate | date: 'medium' }}
+    </p>
+
+    <h3>Events ({{ state.campaign.events.length }})</h3>
+    @if (state.campaign.events.length) {
+      <table>
+        <thead>
+          <tr><th>Type</th><th>Timestamp</th></tr>
+        </thead>
+        <tbody>
+          @for (event of state.campaign.events; track event.id) {
+            <tr>
+              <td>{{ event.eventType }}</td>
+              <td>{{ event.timestamp | date: 'medium' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p class="muted">No events recorded for this campaign yet.</p>
+    }
+  }
+}

@@ -1,0 +1,39 @@
+<h2>New campaign</h2>
+
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <label>
+    Name
+    <input type="text" formControlName="name" maxlength="200" autocomplete="off" />
+  </label>
+  @if (form.controls.name.touched && form.controls.name.hasError('required')) {
+    <p class="error">Name is required.</p>
+  }
+
+  <label>
+    Start date
+    <input type="datetime-local" formControlName="startDate" />
+  </label>
+  @if (form.controls.startDate.touched && form.controls.startDate.hasError('required')) {
+    <p class="error">Start date is required.</p>
+  }
+
+  <label>
+    End date
+    <input type="datetime-local" formControlName="endDate" />
+  </label>
+  @if (form.controls.endDate.touched && form.controls.endDate.hasError('required')) {
+    <p class="error">End date is required.</p>
+  }
+  @if (form.hasError('endBeforeStart') && form.controls.endDate.touched) {
+    <p class="error">End date must be after start date.</p>
+  }
+
+  <!-- Interpolation ({{ }}) is HTML-escaped by Angular, so server messages are rendered as text. -->
+  @for (message of serverErrors(); track $index) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <button type="submit" [disabled]="submitting()">
+    {{ submitting() ? 'Saving…' : 'Create campaign' }}
+  </button>
+</form>

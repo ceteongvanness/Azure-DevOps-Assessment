@@ -1,0 +1,38 @@
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid #ddd;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+nav a.active {
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.lookup {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.lookup input {
+  width: 8rem;
+}
+
+main {
+  padding: 1.5rem 0;
+}

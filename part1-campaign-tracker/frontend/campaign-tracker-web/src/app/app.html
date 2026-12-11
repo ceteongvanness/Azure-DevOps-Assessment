@@ -1,0 +1,15 @@
+<header>
+  <h1>Campaign Tracker</h1>
+  <nav>
+    <a routerLink="/campaigns/new" routerLinkActive="active">New campaign</a>
+    <a routerLink="/campaigns/1" routerLinkActive="active">Demo campaign</a>
+    <form class="lookup" (submit)="$event.preventDefault(); openCampaign(lookupId.value)">
+      <input #lookupId type="number" min="1" placeholder="Campaign ID" aria-label="Campaign ID" />
+      <button type="submit">Open</button>
+    </form>
+  </nav>
+</header>
+
+<main>
+  <router-outlet />
+</main>

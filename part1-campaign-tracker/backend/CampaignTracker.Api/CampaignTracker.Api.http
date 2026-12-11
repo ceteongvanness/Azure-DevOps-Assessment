@@ -1,0 +1,47 @@
+@baseUrl = http://localhost:5080
+
+### Seeded campaign with three events
+GET {{baseUrl}}/api/campaigns/1
+
+### Not found
+GET {{baseUrl}}/api/campaigns/999
+
+### Create - valid
+POST {{baseUrl}}/api/campaigns
+Content-Type: application/json
+
+{
+  "name": "Black Friday 2026",
+  "startDate": "2026-11-27T00:00:00Z",
+  "endDate": "2026-11-30T23:59:59Z"
+}
+
+### Create - invalid: missing name, EndDate before StartDate -> 400 ValidationProblem
+POST {{baseUrl}}/api/campaigns
+Content-Type: application/json
+
+{
+  "name": "",
+  "startDate": "2026-12-01T00:00:00Z",
+  "endDate": "2026-11-01T00:00:00Z"
+}
+
+### Create - rejected: script payload -> 400
+POST {{baseUrl}}/api/campaigns
+Content-Type: application/json
+
+{
+  "name": "<script>alert(1)</script>",
+  "startDate": "2026-12-01T00:00:00Z",
+  "endDate": "2026-12-02T00:00:00Z"
+}
+
+### Create - SQL-looking text is harmless (parameterised) but ';' is outside the allowlist -> 400
+POST {{baseUrl}}/api/campaigns
+Content-Type: application/json
+
+{
+  "name": "x'; DROP TABLE Campaigns;--",
+  "startDate": "2026-12-01T00:00:00Z",
+  "endDate": "2026-12-02T00:00:00Z"
+}

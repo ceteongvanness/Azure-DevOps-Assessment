@@ -1,0 +1,67 @@
+# CI for the Campaign Tracker: build and test the API and the Angular app, and validate the Bicep.
+# Deployment stages (az deployment group create, then zip deploy to the App Service) would follow
+# the Build stage and be gated by environment approvals. They are omitted to keep the submission concise.
+
+trigger:
+  branches:
+    include: [ main ]
+
+pr:
+  branches:
+    include: [ main ]
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  buildConfiguration: Release
+  backendDir: part1-campaign-tracker/backend
+  frontendDir: part1-campaign-tracker/frontend/campaign-tracker-web
+  infraDir: part1-campaign-tracker/infra
+
+stages:
+  - stage: Build
+    jobs:
+      - job: Backend
+        steps:
+          - task: UseDotNet@2
+            inputs:
+              packageType: sdk
+              version: 8.0.x
+          - script: dotnet restore $(backendDir)/CampaignTracker.sln
+            displayName: Restore
+          - script: dotnet build $(backendDir)/CampaignTracker.sln -c $(buildConfiguration) --no-restore
+            displayName: Build
+          - script: dotnet test $(backendDir)/CampaignTracker.sln -c $(buildConfiguration) --no-build --logger trx --results-directory $(Agent.TempDirectory)/tests
+            displayName: Test
+          - task: PublishTestResults@2
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFormat: VSTest
+              testResultsFiles: $(Agent.TempDirectory)/tests/*.trx
+          - script: dotnet publish $(backendDir)/CampaignTracker.Api -c $(buildConfiguration) --no-build -o $(Build.ArtifactStagingDirectory)/api
+            displayName: Publish
+          - publish: $(Build.ArtifactStagingDirectory)/api
+            artifact: api
+
+      - job: Frontend
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: 22.x
+          - script: npm ci
+            workingDirectory: $(frontendDir)
+            displayName: Install
+          - script: npm test -- --watch=false
+            workingDirectory: $(frontendDir)
+            displayName: Test
+          - script: npm run build
+            workingDirectory: $(frontendDir)
+            displayName: Build
+          - publish: $(frontendDir)/dist/campaign-tracker-web/browser
+            artifact: web
+
+      - job: Infrastructure
+        steps:
+          - script: az bicep build --file $(infraDir)/main.bicep --stdout > /dev/null
+            displayName: Bicep build and lint
