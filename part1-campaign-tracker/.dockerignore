@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+**/.angular
+**/bin
+**/obj
+**/TestResults
+infra
+database
+*.md

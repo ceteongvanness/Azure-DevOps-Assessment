@@ -1,0 +1,38 @@
+# Local stack: SQL Server + API (with the Angular SPA). Run from part1-campaign-tracker/:
+#   docker compose up --build
+# then open http://localhost:8080 (the demo campaign is at /campaigns/1).
+#
+# The SA password is for this local container only. Override it with SA_PASSWORD in a .env file.
+
+services:
+  sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64 # no arm64 image; runs under emulation on Apple Silicon
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${SA_PASSWORD:-LocalDev_Only_2026!}
+    ports:
+      - "1433:1433"
+    volumes:
+      - sql-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  app:
+    build: .
+    depends_on:
+      sql:
+        condition: service_healthy
+    environment:
+      # Development applies the EF Core migration and seed data on startup.
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__CampaignDb: "Server=sql,1433;Database=CampaignTracker;User Id=sa;Password=${SA_PASSWORD:-LocalDev_Only_2026!};Encrypt=True;TrustServerCertificate=True"
+    ports:
+      - "8080:8080"
+
+volumes:
+  sql-data:
