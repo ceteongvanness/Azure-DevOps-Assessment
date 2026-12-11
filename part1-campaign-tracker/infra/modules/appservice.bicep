@@ -43,7 +43,7 @@ var appSettings = [
 ]
 
 var siteConfig = {
-  linuxFxVersion: 'DOTNETCORE|8.0'
+  linuxFxVersion: 'DOTNETCORE|10.0'
   alwaysOn: true
   minTlsVersion: '1.2'
   ftpsState: 'Disabled'

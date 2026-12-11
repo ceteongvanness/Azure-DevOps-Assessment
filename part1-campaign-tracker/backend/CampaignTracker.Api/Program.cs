@@ -66,4 +66,5 @@ if (app.Environment.IsDevelopment())
 
 app.Run();
 
-public partial class Program; // makes the entry point visible to WebApplicationFactory integration tests
+// No 'public partial class Program' needed: since .NET 10 the generated Program class is public,
+// which is what WebApplicationFactory<Program> in the integration tests relies on.

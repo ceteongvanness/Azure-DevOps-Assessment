@@ -26,13 +26,16 @@ jobs:
 
   package:
     needs: ci
+    # Skip packaging and deployment until Azure is configured (docs/deployment.md), so pushes
+    # still run CI and show green before the Azure setup is done.
+    if: vars.AZURE_CLIENT_ID != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 8.0.x
+          dotnet-version: 10.0.x
 
       - uses: actions/setup-node@v4
         with:
@@ -56,7 +59,7 @@ jobs:
           # Program.cs requires a connection string to start the host; the tool never connects with it.
           ConnectionStrings__CampaignDb: "Server=design-time-placeholder"
         run: |
-          dotnet tool install --global dotnet-ef --version 8.0.11
+          dotnet tool install --global dotnet-ef --version 10.0.16
           dotnet ef migrations bundle --project $API_PROJECT -c Release \
             --self-contained -r linux-x64 -o out/db/efbundle
           cp part1-campaign-tracker/database/grant-app-identity.sql out/db/

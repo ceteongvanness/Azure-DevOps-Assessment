@@ -1,6 +1,6 @@
 # Technical Assessment: MS Azure DevOps Specialist
 
-A take-home submission covering .NET 8, EF Core, Angular, Azure Bicep, secure input handling, CI/CD and an AI-assisted code review.
+A take-home submission covering .NET 10, EF Core, Angular, Azure Bicep, secure input handling, CI/CD and an AI-assisted code review.
 
 ## Where to find each part
 
@@ -9,7 +9,7 @@ A take-home submission covering .NET 8, EF Core, Angular, Azure Bicep, secure in
 | **Part 1: Backend** (`GET /api/campaigns/{id}`, `POST /api/campaigns`) | [`part1-campaign-tracker/backend/CampaignTracker.Api/Endpoints/CampaignEndpoints.cs`](part1-campaign-tracker/backend/CampaignTracker.Api/Endpoints/CampaignEndpoints.cs) |
 | Part 1: Proof there is no N+1 (asserts exactly one SQL query against real SQL Server) | [`.../CampaignTracker.Api.IntegrationTests/CampaignEndpointsTests.cs`](part1-campaign-tracker/backend/CampaignTracker.Api.IntegrationTests/CampaignEndpointsTests.cs) |
 | Part 1: DbContext and 1-to-many configuration | [`.../Data/CampaignDbContext.cs`](part1-campaign-tracker/backend/CampaignTracker.Api/Data/CampaignDbContext.cs) |
-| Part 1: EF Core migration | [`.../Migrations/20261211000000_InitialCreate.cs`](part1-campaign-tracker/backend/CampaignTracker.Api/Migrations/20261211000000_InitialCreate.cs) |
+| Part 1: EF Core migration | [`.../CampaignTracker.Api/Migrations/`](part1-campaign-tracker/backend/CampaignTracker.Api/Migrations/) |
 | Part 1: Equivalent SQL `CREATE TABLE` script | [`part1-campaign-tracker/database/schema.sql`](part1-campaign-tracker/database/schema.sql) |
 | Part 1: Angular form, detail view, routing and service | [`part1-campaign-tracker/frontend/campaign-tracker-web/src/app/`](part1-campaign-tracker/frontend/campaign-tracker-web/src/app/) |
 | Part 1: Bicep (App Service Plan, App Service, connection string setting) | [`part1-campaign-tracker/infra/modules/appservice.bicep`](part1-campaign-tracker/infra/modules/appservice.bicep), composed by [`infra/main.bicep`](part1-campaign-tracker/infra/main.bicep) |
@@ -80,7 +80,7 @@ This starts SQL Server and the app. On startup the app applies the migration and
 
 ### Option B: .NET + Angular dev servers
 
-**Prerequisites:** .NET 8 SDK, Node 22+, and SQL Server (LocalDB, or the `sql` service from compose with the connection string in `appsettings.Development.json` changed to match).
+**Prerequisites:** .NET 10 SDK, Node 22+, and SQL Server (LocalDB, or the `sql` service from compose with the connection string in `appsettings.Development.json` changed to match).
 
 ```bash
 cd part1-campaign-tracker/backend
@@ -106,6 +106,7 @@ npm install && npm start                           # http://localhost:4200, prox
 
 ## Key design decisions
 
+- **.NET 10 (LTS).** The brief doesn't name a version. .NET 8 and .NET 9 both reached end of support on 10 November 2026, so the API, tests, Docker images, App Service runtime (`DOTNETCORE|10.0`) and pipelines all target .NET 10, which is supported until November 2028.
 - **Avoiding N+1:** `GET /api/campaigns/{id}` projects the campaign and its events into a DTO in one LINQ query, which EF Core turns into a single `LEFT JOIN`. An integration test records every SQL command and asserts there is exactly one. It also uses `AsNoTracking` and returns no entities. An index on `Events(CampaignId, Timestamp)` serves both the filter and the sort.
 - **Validation is in three places:** the Angular form (for user experience), the API validator (the authority, returning RFC 7807 `ValidationProblem`), and the database (`CHECK (EndDate > StartDate)`, `NOT NULL`, length limits).
 - **Dates are UTC end to end.** The Angular app sends ISO-8601 UTC, the API normalises to UTC, and a value converter tags values read from `datetime2` as UTC.

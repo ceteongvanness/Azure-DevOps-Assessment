@@ -10,7 +10,7 @@ COPY frontend/campaign-tracker-web/ ./
 RUN npm run build
 
 # --- API ---
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS api
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS api
 WORKDIR /src
 COPY backend/CampaignTracker.Api/CampaignTracker.Api.csproj CampaignTracker.Api/
 RUN dotnet restore CampaignTracker.Api/CampaignTracker.Api.csproj
@@ -18,11 +18,11 @@ COPY backend/CampaignTracker.Api/ CampaignTracker.Api/
 RUN dotnet publish CampaignTracker.Api/CampaignTracker.Api.csproj -c Release -o /app --no-restore
 
 # --- Runtime ---
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
 COPY --from=api /app ./
 COPY --from=web /src/dist/campaign-tracker-web/browser ./wwwroot
-# The .NET 8 images include a non-root 'app' user and listen on 8080 by default.
+# The .NET 10 images include a non-root 'app' user and listen on 8080 by default.
 USER app
 EXPOSE 8080
 ENTRYPOINT ["dotnet", "CampaignTracker.Api.dll"]

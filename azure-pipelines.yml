@@ -27,7 +27,7 @@ stages:
           - task: UseDotNet@2
             inputs:
               packageType: sdk
-              version: 8.0.x
+              version: 10.0.x
           - script: dotnet restore $(backendDir)/CampaignTracker.sln
             displayName: Restore
           - script: dotnet build $(backendDir)/CampaignTracker.sln -c $(buildConfiguration) --no-restore

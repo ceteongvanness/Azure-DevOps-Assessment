@@ -4,7 +4,7 @@ These rules apply to any AI coding agent (Claude Code, Copilot, Cursor) working 
 
 ## Project map
 
-- `part1-campaign-tracker/backend/`: ASP.NET Core 8 Minimal API with EF Core 8 on Azure SQL (`CampaignTracker.sln`)
+- `part1-campaign-tracker/backend/`: ASP.NET Core 10 Minimal API with EF Core 10 on Azure SQL (`CampaignTracker.sln`)
 - `part1-campaign-tracker/frontend/campaign-tracker-web/`: Angular (standalone components, no NgModules)
 - `part1-campaign-tracker/backend/CampaignTracker.Api.IntegrationTests/`: Testcontainers tests (need Docker)
 - `part1-campaign-tracker/infra/`: Bicep (`main.bicep` composes `modules/`). `part1-campaign-tracker/database/`: SQL scripts.
