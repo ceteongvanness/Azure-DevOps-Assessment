@@ -6,7 +6,8 @@ The goal is to stop SQL injection and XSS with several independent layers, so th
 
 - All database access goes through EF Core LINQ. EF Core sends values as SQL parameters (`@p0`, `@p1`, …), never by concatenating them into SQL. A name such as `x'; DROP TABLE Campaigns;--` would be stored as plain text.
 - The code never calls `FromSqlRaw` or `ExecuteSqlRaw` with string concatenation. This is a project rule in [`CLAUDE.md`](../CLAUDE.md), so AI agents follow it too.
-- In Azure, the app connects with a managed identity that has only `db_datareader` and `db_datawriter`, with no DDL rights. Even a successful injection could not drop tables.
+- In Azure, the app connects with a managed identity that has only `db_datareader` and `db_datawriter`, with no DDL rights (see [`database/grant-app-identity.sql`](database/grant-app-identity.sql)). Even a successful injection could not drop tables. Schema changes run from the pipeline under a separate admin identity.
+- Integration tests send the injection payloads to the real endpoint, backed by a real SQL Server, and check that they're rejected.
 
 ## 2. Input validation: allowlist, reject rather than rewrite
 
@@ -32,5 +33,7 @@ See [`CreateCampaignValidator.cs`](backend/CampaignTracker.Api/Validation/Create
 
 ## 4. Transport and configuration
 
-- `httpsOnly`, TLS 1.2 minimum, FTPS disabled and HSTS outside Development (see [`infra/main.bicep`](infra/main.bicep)).
-- The connection string uses managed identity, so there is no password in configuration, source control or pipeline variables.
+- `httpsOnly`, TLS 1.2 minimum, FTPS disabled and HSTS outside Development (see [`infra/modules/appservice.bicep`](infra/modules/appservice.bicep)).
+- Azure SQL accepts **Entra authentication only**, with SQL logins disabled. The app uses its managed identity, so there is no password in configuration, source control or pipeline variables.
+- The pipeline signs in to Azure with OIDC federation, and the Application Insights connection string is a Key Vault reference.
+- The Angular SPA is served from the same origin with its own CSP (`default-src 'self'`, no inline scripts). The API keeps `default-src 'none'`.

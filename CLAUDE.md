@@ -6,7 +6,9 @@ These rules apply to any AI coding agent (Claude Code, Copilot, Cursor) working 
 
 - `part1-campaign-tracker/backend/`: ASP.NET Core 8 Minimal API with EF Core 8 on Azure SQL (`CampaignTracker.sln`)
 - `part1-campaign-tracker/frontend/campaign-tracker-web/`: Angular (standalone components, no NgModules)
-- `part1-campaign-tracker/infra/`: Bicep. `part1-campaign-tracker/database/`: SQL scripts.
+- `part1-campaign-tracker/backend/CampaignTracker.Api.IntegrationTests/`: Testcontainers tests (need Docker)
+- `part1-campaign-tracker/infra/`: Bicep (`main.bicep` composes `modules/`). `part1-campaign-tracker/database/`: SQL scripts.
+- `.github/workflows/`: CI (PRs) and Deploy (main → staging slot → swap). See `docs/deployment.md`.
 - `part2-ai-code-review/`: assessment write-up. Don't modify it unless asked.
 
 ## Rules
@@ -24,4 +26,4 @@ These rules apply to any AI coding agent (Claude Code, Copilot, Cursor) working 
    Change the model in `CampaignDbContext.OnModelCreating` (Fluent API, not data annotations). Then run `dotnet ef migrations add <Name>` from `backend/CampaignTracker.Api`, and update `database/schema.sql` so it stays idempotent and equivalent. Never edit a migration that has already been applied to a shared environment.
 
 5. **Keep it buildable and tested before you finish.**
-   Before declaring a task done, run `dotnet build` and `dotnet test` in `backend/`, and `npm run build` and `npm test -- --watch=false` in the Angular app. New validation rules need a unit test in `CampaignTracker.Api.Tests`. Follow existing conventions: file-scoped namespaces, `sealed record` DTOs, `TypedResults`, `CancellationToken` on every async endpoint, Angular `inject()` and signals, and `Observable`s returned from services.
+   Before declaring a task done, run `dotnet build` and `dotnet test` in `backend/`, and `npm run build` and `npm test -- --watch=false` in the Angular app. New validation rules need a unit test in `CampaignTracker.Api.Tests`. A new or changed query needs an integration test that asserts its SQL command count with `SqlCommandRecorder`, so an N+1 regression fails CI. Infrastructure changes go in a Bicep module and must pass `az bicep lint`. Never add a manual Azure Portal step. Follow existing conventions: file-scoped namespaces, `sealed record` DTOs, `TypedResults`, `CancellationToken` on every async endpoint, Angular `inject()` and signals, and `Observable`s returned from services.
